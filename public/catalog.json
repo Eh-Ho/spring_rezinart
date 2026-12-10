@@ -1,0 +1,137 @@
+{
+  "version": 1,
+  "products": [
+    {
+      "id": "green-medallion",
+      "title": "Green tile earrings",
+      "titleFa": "گوشواره ترنج سبز",
+      "category": "Earrings",
+      "categoryFa": "گوشواره",
+      "price": null,
+      "description": "Teal earrings with a Persian tile-inspired floral pattern.",
+      "descriptionFa": "گوشواره‌های سبزآبی با نقش گل‌های الهام‌گرفته از کاشی ایرانی.",
+      "image": "/artwork/green-medallion.jpg",
+      "createdAt": "2026-12-09T00:00:00.000Z"
+    },
+    {
+      "id": "flower-mosaic",
+      "title": "Floral medallion earrings",
+      "titleFa": "گوشواره مدالیون گل‌دار",
+      "category": "Earrings",
+      "categoryFa": "گوشواره",
+      "price": null,
+      "description": "Round earrings with layered flowers and bright color.",
+      "descriptionFa": "گوشواره‌های گرد با گل‌های لایه‌لایه و رنگ‌های زنده.",
+      "image": "/artwork/flower-mosaic.jpg",
+      "createdAt": "2026-12-09T00:00:00.000Z"
+    },
+    {
+      "id": "blue-tile",
+      "title": "Red medallion earrings",
+      "titleFa": "گوشواره مدالیون قرمز",
+      "category": "Earrings",
+      "categoryFa": "گوشواره",
+      "price": null,
+      "description": "Red patterned earrings with a gold-tone finish.",
+      "descriptionFa": "گوشواره‌های نقش‌دار قرمز با پرداختی طلایی.",
+      "image": "/artwork/blue-tile.jpg",
+      "createdAt": "2026-12-09T00:00:00.000Z"
+    },
+    {
+      "id": "ruby-orbit",
+      "title": "Ruby heart jewelry set",
+      "titleFa": "ست زیورآلات قلب یاقوتی",
+      "category": "Set",
+      "categoryFa": "ست",
+      "price": null,
+      "description": "A ruby heart design with a matching pendant and earrings.",
+      "descriptionFa": "طرح قلب یاقوتی همراه با آویز و گوشواره‌های هماهنگ.",
+      "image": "/artwork/ruby-orbit.jpg",
+      "createdAt": "2026-12-09T00:00:00.000Z"
+    },
+    {
+      "id": "pressed-flower",
+      "title": "Pressed bloom earrings",
+      "titleFa": "گوشواره شکوفه رزینی",
+      "category": "Earrings",
+      "categoryFa": "گوشواره",
+      "price": null,
+      "description": "Clear resin earrings with small floral details.",
+      "descriptionFa": "گوشواره‌های رزینی شفاف با جزئیات ظریف گل‌ها.",
+      "image": "/artwork/pressed-flower.jpg",
+      "createdAt": "2026-12-09T00:00:00.000Z"
+    },
+    {
+      "id": "coral-bloom",
+      "title": "Pink blossom earrings",
+      "titleFa": "گوشواره شکوفه صورتی",
+      "category": "Earrings",
+      "categoryFa": "گوشواره",
+      "price": null,
+      "description": "Pink flower earrings arranged in a soft, bright palette.",
+      "descriptionFa": "گوشواره‌های گل‌دار صورتی با ترکیبی روشن و لطیف.",
+      "image": "/artwork/coral-bloom.jpg",
+      "createdAt": "2026-12-09T00:00:00.000Z"
+    },
+    {
+      "id": "blue-flower",
+      "title": "Ruby drop earrings",
+      "titleFa": "گوشواره قطره یاقوتی",
+      "category": "Earrings",
+      "categoryFa": "گوشواره",
+      "price": null,
+      "description": "Red teardrop earrings shown in a simple styled look.",
+      "descriptionFa": "گوشواره‌های قرمز به شکل قطره، با طراحی ساده و چشم‌نواز.",
+      "image": "/artwork/blue-flower.jpg",
+      "createdAt": "2026-12-09T00:00:00.000Z"
+    },
+    {
+      "id": "green-arch",
+      "title": "Blue paisley earrings",
+      "titleFa": "گوشواره بته‌جقه آبی",
+      "category": "Earrings",
+      "categoryFa": "گوشواره",
+      "price": null,
+      "description": "Blue and gold earrings with an ornamental paisley shape.",
+      "descriptionFa": "گوشواره‌های آبی و طلایی با نقش تزیینی بته‌جقه.",
+      "image": "/artwork/green-arch.jpg",
+      "createdAt": "2026-12-09T00:00:00.000Z"
+    },
+    {
+      "id": "botanical-earrings",
+      "title": "Golden flower earrings",
+      "titleFa": "گوشواره گل طلایی",
+      "category": "Earrings",
+      "categoryFa": "گوشواره",
+      "price": null,
+      "description": "Long gold-tone earrings with warm floral details.",
+      "descriptionFa": "گوشواره‌های بلند با رنگ طلایی و جزئیات گل‌دار.",
+      "image": "/artwork/botanical-earrings.jpg",
+      "createdAt": "2026-12-09T00:00:00.000Z"
+    },
+    {
+      "id": "garden-pendant",
+      "title": "Spring flower earrings",
+      "titleFa": "گوشواره گل بهاری",
+      "category": "Earrings",
+      "categoryFa": "گوشواره",
+      "price": null,
+      "description": "Small floral earrings with green and pink details.",
+      "descriptionFa": "گوشواره‌های گل‌دار کوچک با جزئیات سبز و صورتی.",
+      "image": "/artwork/garden-pendant.jpg",
+      "createdAt": "2026-12-09T00:00:00.000Z"
+    },
+    {
+      "id": "garden-earrings",
+      "title": "Turquoise paisley earrings",
+      "titleFa": "گوشواره بته‌جقه فیروزه‌ای",
+      "category": "Earrings",
+      "categoryFa": "گوشواره",
+      "price": null,
+      "description": "Turquoise earrings with a Persian-inspired pattern.",
+      "descriptionFa": "گوشواره‌های فیروزه‌ای با نقشی الهام‌گرفته از هنر ایرانی.",
+      "image": "/artwork/garden-earrings.jpg",
+      "createdAt": "2026-12-09T00:00:00.000Z"
+    }
+  ]
+}
