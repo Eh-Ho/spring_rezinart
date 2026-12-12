@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowDown, ArrowUpLeft, ArrowUpRight, Instagram, Phone, Send, Sparkles, X } from "lucide-react";
+import { ArrowDown, ArrowUpLeft, ArrowUpRight, ChevronLeft, ChevronRight, Instagram, Phone, Send, Sparkles, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { contact } from "@/lib/contact";
@@ -16,6 +16,7 @@ type Product = {
   description: string;
   descriptionFa?: string;
   image: string;
+  images?: string[];
   createdAt: string;
 };
 
@@ -80,6 +81,9 @@ function parseProduct(value: unknown): Product | null {
   const id = typeof candidate["id"] === "string" ? candidate["id"] : "";
   const title = typeof candidate["title"] === "string" ? candidate["title"].trim() : "";
   const image = typeof candidate["image"] === "string" ? candidate["image"] : "";
+  const images = Array.isArray(candidate["images"])
+    ? Array.from(new Set([image, ...candidate["images"].filter((item): item is string => typeof item === "string" && item.startsWith("/artwork/"))])).slice(0, 8)
+    : [];
 
   if (!/^[a-zA-Z0-9_-]{1,48}$/.test(id) || !title || !image.startsWith("/artwork/")) return null;
 
@@ -93,6 +97,7 @@ function parseProduct(value: unknown): Product | null {
     description: typeof candidate["description"] === "string" ? candidate["description"].trim().slice(0, 260) : "",
     ...(typeof candidate["descriptionFa"] === "string" ? { descriptionFa: candidate["descriptionFa"].trim().slice(0, 260) } : {}),
     image,
+    ...(images.length > 1 ? { images } : {}),
     createdAt: typeof candidate["createdAt"] === "string" ? candidate["createdAt"] : "",
   };
 }
@@ -128,8 +133,12 @@ function Index() {
   const [loadFailed, setLoadFailed] = useState(false);
   const [category, setCategory] = useState<string | null>(null);
   const [activeProduct, setActiveProduct] = useState<Product | null>(null);
+  const [activeImageIndex, setActiveImageIndex] = useState(0);
   const dialogRef = useRef<HTMLDivElement>(null);
   const arrow = lang === "fa" ? ArrowUpLeft : ArrowUpRight;
+  const activeImages = activeProduct ? activeProduct.images ?? [activeProduct.image] : [];
+
+  useEffect(() => setActiveImageIndex(0), [activeProduct?.id]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -164,6 +173,11 @@ function Index() {
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") setActiveProduct(null);
+      if (activeImages.length > 1 && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
+        event.preventDefault();
+        const next = lang === "fa" ? event.key === "ArrowLeft" : event.key === "ArrowRight";
+        setActiveImageIndex((index) => (index + (next ? 1 : -1) + activeImages.length) % activeImages.length);
+      }
       if (event.key !== "Tab" || !dialogRef.current) return;
 
       const focusable = Array.from(dialogRef.current.querySelectorAll<HTMLElement>("button:not([disabled]), a[href]"));
@@ -185,7 +199,7 @@ function Index() {
       document.body.style.overflow = previousOverflow;
       previousFocus?.focus();
     };
-  }, [activeProduct]);
+  }, [activeProduct, activeImages.length, lang]);
 
   const categories = useMemo(() => {
     const labels = new Map<string, string>();
@@ -354,7 +368,7 @@ function Index() {
                 >
                   <button
                     type="button"
-                    onClick={() => setActiveProduct(product)}
+                    onClick={() => { setActiveImageIndex(0); setActiveProduct(product); }}
                     aria-label={`${t.catalog.open}: ${localizedProduct(product, lang).title}`}
                     className="artwork-frame relative mb-3 block w-full overflow-hidden bg-secondary text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 sm:mb-4"
                   >
@@ -402,14 +416,17 @@ function Index() {
               <p className="flex items-center gap-3 text-[10px] uppercase tracking-[0.25em] text-gold sm:text-xs"><span className="h-px w-7 bg-gold" />{t.craftKicker}</p>
               <h2 className="font-serif text-4xl font-medium leading-[1.05] tracking-tight text-primary sm:text-6xl">{t.craftTitle}</h2>
             </motion.div>
-            <div className="grid gap-0 md:grid-cols-3">
-              {t.steps.map(([title, text], index) => (
-                <motion.article key={title} {...reveal(index * 0.08)} className={`py-6 md:px-6 md:py-5 ${index > 0 ? "border-t border-border md:border-s-0 md:border-t-0 md:border-s" : ""}`}>
-                  <span className="font-serif text-sm italic text-gold">{lang === "fa" ? ["۱", "۲", "۳"][index] : `0${index + 1}`}</span>
-                  <h3 className="mt-5 font-serif text-2xl text-primary sm:text-3xl">{title}</h3>
-                  <p className="mt-3 max-w-sm text-sm leading-7 text-muted-foreground">{text}</p>
-                </motion.article>
-              ))}
+            <p className="mb-10 max-w-3xl font-serif text-xl leading-9 text-foreground sm:text-2xl sm:leading-10">{t.artistNote}</p>
+            <div className="grid gap-5 sm:grid-cols-3">
+              {t.motifs.map((motif, index) => {
+                const product = products[index] ?? products[0];
+                return (
+                  <motion.article key={motif} {...reveal(index * 0.08)} className="group">
+                    {product && <div className="aspect-[4/3] overflow-hidden bg-background"><img src={product.image} alt={localizedProduct(product, lang).title} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" /></div>}
+                    <h3 className="mt-4 font-serif text-xl text-primary sm:text-2xl">{motif}</h3>
+                  </motion.article>
+                );
+              })}
             </div>
           </div>
         </section>
@@ -420,12 +437,14 @@ function Index() {
               <p className="mb-4 flex items-center gap-3 text-[10px] uppercase tracking-[0.25em] text-gold sm:text-xs"><span className="h-px w-7 bg-gold" />{t.orderKicker}</p>
               <h2 className="font-serif text-4xl font-medium leading-[1.05] tracking-tight text-primary sm:text-6xl">{t.orderTitle}</h2>
               <p className="mt-5 max-w-xl text-sm leading-7 text-muted-foreground sm:text-base sm:leading-8">{t.orderText}</p>
+              <p className="mt-5 text-xs font-medium tracking-wide text-primary">{t.shippingFrom}</p>
             </div>
             <div className="grid gap-0 sm:justify-self-stretch">
               {[
                 { href: orderUrl(), icon: Send, label: t.telegram, value: `@${contact.telegramBot}` },
                 ...(contact.phone ? [{ href: `tel:${contact.phone.replace(/\s/g, "")}`, icon: Phone, label: t.phone, value: contact.phone }] : []),
                 { href: `https://instagram.com/${contact.instagram}`, icon: Instagram, label: t.instagram, value: `@${contact.instagram}` },
+                { href: "https://www.instagram.com/stories/highlights/17992058354837623/", icon: Sparkles, label: t.careTips, value: t.careTipsValue },
               ].map(({ href, icon: Icon, label, value }) => (
                 <a key={label} href={href} target={href.startsWith("tel:") ? undefined : "_blank"} rel="noreferrer" className="group flex items-center gap-4 border-b border-border py-4 transition-colors hover:text-primary sm:py-5">
                   <Icon className="size-4 shrink-0 text-gold transition-transform duration-300 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" aria-hidden="true" />
@@ -472,14 +491,27 @@ function Index() {
               <button type="button" onClick={() => setActiveProduct(null)} aria-label={t.close} className="absolute end-3 top-3 z-10 grid size-10 place-items-center border border-border bg-background/95 text-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                 <X className="size-5" aria-hidden="true" />
               </button>
-              <div className="max-h-[48svh] overflow-hidden bg-secondary sm:max-h-[78svh]">
-                <img src={activeProduct.image} alt={localizedProduct(activeProduct, lang).title} className="h-full min-h-64 w-full object-contain sm:object-cover" />
+              <div className="relative flex max-h-[48svh] min-h-64 flex-col overflow-hidden bg-secondary sm:max-h-[78svh]">
+                <img src={activeImages[activeImageIndex] ?? activeProduct.image} alt={localizedProduct(activeProduct, lang).title} className="min-h-0 flex-1 object-contain sm:object-cover" />
+                {activeImages.length > 1 && <div className="absolute inset-x-0 bottom-3 flex items-center justify-center gap-2 px-3">
+                  <button type="button" onClick={() => setActiveImageIndex((index) => (index - 1 + activeImages.length) % activeImages.length)} aria-label={t.previousImage} className="grid size-10 place-items-center border border-border bg-background/95 text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                    {lang === "fa" ? <ChevronRight className="size-5" aria-hidden="true" /> : <ChevronLeft className="size-5" aria-hidden="true" />}
+                  </button>
+                  <div className="flex gap-1.5 rounded-full bg-background/90 px-2 py-1.5" role="group" aria-label={t.productImages}>
+                    {activeImages.map((_, index) => <button key={index} type="button" onClick={() => setActiveImageIndex(index)} aria-label={`${t.image} ${index + 1}`} aria-pressed={activeImageIndex === index} className="grid size-8 shrink-0 place-items-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><span aria-hidden="true" className={`size-2.5 rounded-full ${activeImageIndex === index ? "bg-primary" : "bg-muted-foreground/50"}`} /></button>)}
+                    <span className="sr-only" aria-live="polite">{t.image} {activeImageIndex + 1} / {activeImages.length}</span>
+                  </div>
+                  <button type="button" onClick={() => setActiveImageIndex((index) => (index + 1) % activeImages.length)} aria-label={t.nextImage} className="grid size-10 place-items-center border border-border bg-background/95 text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                    {lang === "fa" ? <ChevronLeft className="size-5" aria-hidden="true" /> : <ChevronRight className="size-5" aria-hidden="true" />}
+                  </button>
+                </div>}
               </div>
               <div className="flex flex-col justify-center p-6 sm:p-9 lg:p-12">
                 <p className="text-xs uppercase tracking-[0.18em] text-gold">{localizedProduct(activeProduct, lang).category || t.collection}</p>
                 <h2 id="product-dialog-title" className="mt-3 font-serif text-3xl leading-tight text-primary sm:text-4xl">{localizedProduct(activeProduct, lang).title}</h2>
                 <p className="mt-3 text-sm text-muted-foreground">{activeProduct.price || t.catalog.priceOnRequest}</p>
                 {localizedProduct(activeProduct, lang).description && <p className="mt-6 text-sm leading-7 text-muted-foreground">{localizedProduct(activeProduct, lang).description}</p>}
+                <p className="mt-4 text-sm leading-7 text-muted-foreground">{t.productQuestions}</p>
                 <Button asChild className="mt-8 h-12 w-fit rounded-none px-6">
                   <a href={orderUrl(activeProduct.id)} target="_blank" rel="noreferrer"><Send className="size-4 rtl:-scale-x-100" aria-hidden="true" />{t.catalog.order}</a>
                 </Button>

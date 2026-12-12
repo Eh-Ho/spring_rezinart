@@ -19,6 +19,7 @@ type Product = {
   categoryFa?: string;
   descriptionFa?: string;
   image: string;
+  images?: string[];
   createdAt: string;
 };
 
@@ -47,6 +48,7 @@ type TelegramUpdate = { update_id: number; message?: TelegramMessage };
 
 const MAX_UPDATE_BYTES = 512 * 1024;
 const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
+const MAX_PRODUCT_IMAGES = 8;
 const CATALOG_PATH = "public/catalog.json";
 
 export async function handleTelegramWebhook(request: Request, env: BotEnv): Promise<Response> {
@@ -149,14 +151,31 @@ async function processMessage(update: TelegramUpdate, message: TelegramMessage, 
   const userId = message.from?.id;
   const isAdmin = userId != null && String(userId) === config.adminUserId;
 
+  const botId = getBotTelegramId(config.token);
+  const notice = parseForwardedNotice(message.reply_to_message, botId);
+  if (notice) {
+    if (!isAdmin || String(message.chat.id) !== config.adminChatId) {
+      await sendMessage(config, message.chat.id, localized(message.from, "Only the configured admin can reply to customer messages from the admin chat.", "فقط مدیر تعیین‌شده می‌تواند از گفت‌وگوی مدیر به پیام مشتری پاسخ دهد."));
+      return;
+    }
+    await handleAdminCustomerReply(message, notice, config);
+    return;
+  }
+
   if (text.startsWith("/start")) {
     await handleStart(text, message, config);
     return;
   }
 
-  const repliedOrderId = getOrderIdFromReply(message);
+  const repliedOrderId = getOrderIdFromReply(message, botId);
   if (repliedOrderId && message.chat.type === "private") {
     await handleOrderReply(update.update_id, repliedOrderId, message, config);
+    return;
+  }
+
+  const studioProductId = getStudioProductIdFromReply(message, botId);
+  if (studioProductId && message.chat.type === "private") {
+    await handleCustomerFollowup(update.update_id, studioProductId, message, config);
     return;
   }
 
@@ -169,6 +188,15 @@ async function processMessage(update: TelegramUpdate, message: TelegramMessage, 
     return;
   }
 
+  if (/^\/photo(?:@\w+)?(?:\s|$)/i.test(caption) || /^\/photo(?:@\w+)?(?:\s|$)/i.test(text)) {
+    if (!isAdmin) {
+      await sendMessage(config, message.chat.id, localized(message.from, "Only the shop admin can add product photos.", "فقط مدیر فروشگاه می‌تواند عکس محصول اضافه کند."));
+      return;
+    }
+    await handlePhotoCommand(message, config);
+    return;
+  }
+
   if (text.startsWith("/help")) {
     await sendMessage(
       config,
@@ -176,8 +204,8 @@ async function processMessage(update: TelegramUpdate, message: TelegramMessage, 
       isAdmin
         ? localized(
             message.from,
-            "To publish a piece, send one photo with this caption:\n/add title | price or blank | category | description\nFor both languages, use:\n/add /bilingual title fa | title en | price | category fa | category en | description fa | description en\nLeave the price blank if you want visitors to ask.",
-            "برای انتشار اثر، یک عکس را با این کپشن بفرستید:\n/add عنوان | قیمت یا خالی | دسته‌بندی | توضیحات\nبرای ثبت هر دو زبان، از این قالب استفاده کنید:\n/add /bilingual عنوان فارسی | عنوان انگلیسی | قیمت | دسته‌بندی فارسی | دسته‌بندی انگلیسی | توضیحات فارسی | توضیحات انگلیسی\nاگر می‌خواهید مشتری قیمت را بپرسد، بخش قیمت را خالی بگذارید.",
+            "To add another view to an existing piece, send one photo with the caption /photo product-id.\nTo publish a new piece, send one photo with:\n/add title | price or blank | category | description\nFor both languages, use:\n/add /bilingual title fa | title en | price | category fa | category en | description fa | description en\nLeave the price blank if you want visitors to ask.",
+            "برای افزودن نمای دیگری به محصول موجود، یک عکس را با کپشن /photo product-id بفرستید.\nبرای انتشار اثر جدید، یک عکس را با این کپشن بفرستید:\n/add عنوان | قیمت یا خالی | دسته‌بندی | توضیحات\nبرای ثبت هر دو زبان، از این قالب استفاده کنید:\n/add /bilingual عنوان فارسی | عنوان انگلیسی | قیمت | دسته‌بندی فارسی | دسته‌بندی انگلیسی | توضیحات فارسی | توضیحات انگلیسی\nاگر می‌خواهید مشتری قیمت را بپرسد، بخش قیمت را خالی بگذارید.",
           )
         : localized(
             message.from,
@@ -186,6 +214,120 @@ async function processMessage(update: TelegramUpdate, message: TelegramMessage, 
           ),
     );
   }
+}
+
+type ForwardedNotice = { customerId: number; productId: string };
+
+function parseForwardedNotice(reply: TelegramMessage["reply_to_message"], botId: number | null): ForwardedNotice | null {
+  if (!botId || !reply?.from?.is_bot || reply.from.id !== botId || !reply.text || !/^Spring Rezin Art customer (?:inquiry|order request)\n/m.test(reply.text)) return null;
+  const customerId = /^Customer ID: ([1-9]\d{0,15})$/m.exec(reply.text)?.[1];
+  const productId = /^Product ID: ([a-z0-9]+(?:-[a-z0-9]+)*)$/m.exec(reply.text)?.[1];
+  if (!customerId || !productId) return null;
+  const numericId = Number(customerId);
+  if (!Number.isSafeInteger(numericId) || numericId <= 0 || productId.length > 52) return null;
+  return { customerId: numericId, productId };
+}
+
+async function handleAdminCustomerReply(message: TelegramMessage, notice: ForwardedNotice, config: Config) {
+  const reply = message.text?.trim();
+  if (!reply) {
+    await sendMessage(config, message.chat.id, localized(message.from, "Please reply with a text message. Empty or non-text replies are not sent to the customer.", "لطفاً با پیام متنی پاسخ دهید. پیام خالی یا غیرمتنی برای مشتری ارسال نمی‌شود."));
+    return;
+  }
+  if (reply.length > 1600) {
+    await sendMessage(config, message.chat.id, localized(message.from, "That reply is too long. Please keep it under 1,600 characters.", "پاسخ خیلی طولانی است. لطفاً آن را کوتاه‌تر از ۱۶۰۰ نویسه بنویسید."));
+    return;
+  }
+
+  const studioReply = `Spring Rezin Art studio reply\nProduct ID: ${notice.productId}\n\n${cleanText(reply, 1600)}\n\nReply to this message if you have another question.`;
+  try {
+    await sendMessage(config, notice.customerId, studioReply);
+  } catch {
+    await sendMessage(config, message.chat.id, localized(message.from, `Could not deliver the reply to customer ${notice.customerId}. Telegram did not accept the message.`, `ارسال پاسخ برای مشتری ${notice.customerId} ناموفق بود. تلگرام پیام را نپذیرفت.`));
+    return;
+  }
+  try {
+    await sendMessage(config, message.chat.id, localized(message.from, `Reply sent to customer ${notice.customerId} about ${notice.productId}.`, `پاسخ برای مشتری ${notice.customerId} درباره ${notice.productId} ارسال شد.`));
+  } catch (error) {
+    console.error("Customer reply was delivered, but the admin acknowledgment could not be sent", error instanceof Error ? error.message : "unknown error");
+  }
+}
+
+function getStudioProductIdFromReply(message: TelegramMessage, botId: number | null): string | null {
+  const reply = message.reply_to_message;
+  if (!botId || !reply?.from?.is_bot || reply.from.id !== botId || !reply.text || !/^Spring Rezin Art studio reply\n/m.test(reply.text)) return null;
+  return /^Product ID: ([a-z0-9]+(?:-[a-z0-9]+)*)$/m.exec(reply.text)?.[1] ?? null;
+}
+
+async function handleCustomerFollowup(updateId: number, productId: string, message: TelegramMessage, config: Config) {
+  const details = message.text?.trim();
+  if (!details) {
+    await sendMessage(config, message.chat.id, localized(message.from, "Please reply with a text question or order request.", "لطفاً پرسش یا درخواست سفارش خود را به‌صورت متنی پاسخ دهید."));
+    return;
+  }
+  if (details.length > 1600) {
+    await sendMessage(config, message.chat.id, localized(message.from, "That message is too long. Please keep it under 1,600 characters.", "پیام خیلی طولانی است. لطفاً آن را کوتاه‌تر از ۱۶۰۰ نویسه بفرستید."));
+    return;
+  }
+  const customer = message.from;
+  const customerName = [customer?.first_name, customer?.last_name].filter(Boolean).join(" ") || "Telegram user";
+  const username = customer?.username ? `@${customer.username}` : "No username";
+  const orderRef = `inq-${updateId.toString(36)}`;
+  await sendMessage(
+    config,
+    Number(config.adminChatId),
+    `Spring Rezin Art customer ${isExplicitOrderRequest(details) ? "order request" : "inquiry"}\nReference: ${orderRef}\nProduct ID: ${productId}\nCustomer ID: ${customer?.id ?? "unknown"}\nCustomer: ${customerName} (${username})\nMessage:\n${cleanText(details, 1600)}`,
+  );
+  await sendMessage(config, message.chat.id, localized(message.from, "Your follow-up has been sent to the studio.", "پیام تکمیلی شما برای استودیو ارسال شد."));
+}
+
+async function handlePhotoCommand(message: TelegramMessage, config: Config) {
+  const source = message.caption?.trim() || message.text?.trim() || "";
+  const match = /^\/photo(?:@[A-Za-z0-9_]+)?\s+([a-z0-9-]{1,52})$/i.exec(source);
+  if (!match) {
+    await sendMessage(config, message.chat.id, localized(message.from, "Send one photo with caption: /photo product-id", "یک عکس را با این کپشن بفرستید: /photo product-id"));
+    return;
+  }
+  if (!message.photo?.length) {
+    await sendMessage(config, message.chat.id, localized(message.from, "Attach one photo to /photo product-id.", "یک عکس را به دستور /photo product-id پیوست کنید."));
+    return;
+  }
+
+  const productId = match[1].toLowerCase();
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(productId)) {
+    await sendMessage(config, message.chat.id, localized(message.from, "That product ID is not valid.", "شناسه محصول معتبر نیست."));
+    return;
+  }
+  const product = await getProduct(config, productId);
+  if (!product) {
+    await sendMessage(config, message.chat.id, localized(message.from, "I could not find that product ID in the catalog.", "این شناسه محصول در کاتالوگ پیدا نشد."));
+    return;
+  }
+  if (getProductImages(product).length >= MAX_PRODUCT_IMAGES) {
+    await sendMessage(config, message.chat.id, localized(message.from, "This piece already has the maximum of 8 photos.", "این اثر به حداکثر ۸ عکس رسیده است."));
+    return;
+  }
+  const photo = message.photo.at(-1);
+  if (!photo) return;
+  if (photo.file_size && photo.file_size > MAX_IMAGE_BYTES) {
+    await sendMessage(config, message.chat.id, localized(message.from, "That image is too large. Please send an image under 8 MB.", "حجم عکس زیاد است. لطفاً عکسی کوچک‌تر از ۸ مگابایت بفرستید."));
+    return;
+  }
+  const { bytes, extension } = await downloadPhoto(config, photo.file_id);
+  const result = await appendProductPhoto(config, productId, bytes, extension);
+  await sendMessage(config, message.chat.id, localized(
+    message.from,
+    result === "full"
+      ? "This piece already has the maximum of 8 photos."
+      : result === "duplicate"
+        ? "That photo is already listed for this piece."
+        : `Added another photo to ${productId}. The website updates after its next deployment.`,
+    result === "full"
+      ? "این اثر به حداکثر ۸ عکس رسیده است."
+      : result === "duplicate"
+        ? "این عکس از قبل برای این اثر ثبت شده است."
+        : `عکس دیگری به ${productId} اضافه شد. وب‌سایت پس از استقرار بعدی به‌روزرسانی می‌شود.`,
+  ));
 }
 
 async function handleStart(text: string, message: TelegramMessage, config: Config) {
@@ -222,8 +364,8 @@ async function handleStart(text: string, message: TelegramMessage, config: Confi
     : "";
   const orderPrompt = localized(
     message.from,
-    `Order request for ${product.id}\n${title}${price}\n\nReply to this message with your name, phone number, city, and any order notes.`,
-    `درخواست سفارش ${product.id}\n${title}${price}\n\nلطفاً با پاسخ به این پیام، نام، شماره تماس، شهر و توضیحات سفارش را یک‌جا ارسال کنید.`,
+    `Product inquiry for ${product.id}\n${title}${price}\n\nReply with a question about this piece. If you want to place an order, say “I want to order” and include your name, phone number, city, and any notes. A Telegram message is a request, not a confirmed order or reservation.`,
+    `پرس‌وجو درباره محصول ${product.id}\n${title}${price}\n\nبرای پرسیدن درباره این اثر، به همین پیام پاسخ دهید. اگر قصد سفارش دارید، صریحاً بنویسید «می‌خواهم سفارش بدهم» و نام، شماره تماس، شهر و توضیحات را بفرستید. پیام تلگرام درخواست است و سفارش یا رزرو قطعی محسوب نمی‌شود.`,
   );
   await sendMessage(
     config,
@@ -232,15 +374,22 @@ async function handleStart(text: string, message: TelegramMessage, config: Confi
     {
       force_reply: true,
       selective: true,
-      input_field_placeholder: localized(message.from, "Name, phone, city, order notes", "نام، تلفن، شهر و توضیحات"),
+      input_field_placeholder: localized(message.from, "Ask a question or request an order", "پرسش یا درخواست سفارش"),
     },
   );
 }
 
-function getOrderIdFromReply(message: TelegramMessage): string | null {
+function getOrderIdFromReply(message: TelegramMessage, botId: number | null): string | null {
   const reply = message.reply_to_message;
-  if (!reply?.from?.is_bot || !reply.text) return null;
-  return /^(?:Order request for|درخواست سفارش) ([a-z0-9-]{1,52})\n/m.exec(reply.text)?.[1] ?? null;
+  if (!botId || !reply?.from?.is_bot || reply.from.id !== botId || !reply.text) return null;
+  return /^(?:Product inquiry for|پرس‌وجو درباره محصول|Order request for|درخواست سفارش) ([a-z0-9-]{1,52})\n/m.exec(reply.text)?.[1] ?? null;
+}
+
+function getBotTelegramId(token: string): number | null {
+  const prefix = /^([1-9]\d{0,15}):/.exec(token)?.[1];
+  if (!prefix) return null;
+  const id = Number(prefix);
+  return Number.isSafeInteger(id) && id > 0 ? id : null;
 }
 
 async function handleOrderReply(updateId: number, productId: string, message: TelegramMessage, config: Config) {
@@ -249,7 +398,7 @@ async function handleOrderReply(updateId: number, productId: string, message: Te
     await sendMessage(
       config,
       message.chat.id,
-      localized(message.from, "Please reply with your name, phone number, city, and any order notes in one text message.", "لطفاً نام، شماره تماس، شهر و توضیحات سفارش را در یک پیام متنی بفرستید."),
+      localized(message.from, "Please reply with a question or order request.", "لطفاً پرسش یا درخواست سفارش خود را در پاسخ بنویسید."),
     );
     return;
   }
@@ -262,13 +411,25 @@ async function handleOrderReply(updateId: number, productId: string, message: Te
   await sendMessage(
     config,
     Number(config.adminChatId),
-    `New website order\nReference: ${orderRef}\nProduct: ${productId}\nCustomer: ${customerName} (${username}, id ${customer?.id ?? "unknown"})\nDetails:\n${safeDetails}`,
+    `Spring Rezin Art customer ${isExplicitOrderRequest(details) ? "order request" : "inquiry"}\nReference: ${orderRef}\nProduct ID: ${productId}\nCustomer ID: ${customer?.id ?? "unknown"}\nCustomer: ${customerName} (${username})\nMessage:\n${safeDetails}`,
   );
   await sendMessage(
     config,
     message.chat.id,
-    localized(message.from, `Thanks, your order request ${orderRef} has been sent. The studio will contact you soon.`, `سپاس، درخواست سفارش شما با کد ${orderRef} ارسال شد. استودیو به‌زودی با شما تماس می‌گیرد.`),
+    localized(
+      message.from,
+      isExplicitOrderRequest(details)
+        ? `Your order request ${orderRef} has been sent. It is not confirmed or reserved yet. The studio will contact you.`
+        : `Your product inquiry ${orderRef} has been sent. The studio will reply to you.`,
+      isExplicitOrderRequest(details)
+        ? `درخواست سفارش شما با کد ${orderRef} ارسال شد. هنوز سفارش یا رزرو قطعی نیست. استودیو با شما تماس می‌گیرد.`
+        : `پرس‌وجوی شما درباره محصول با کد ${orderRef} ارسال شد. استودیو پاسخ‌تان را می‌دهد.`,
+    ),
   );
+}
+
+function isExplicitOrderRequest(details: string): boolean {
+  return /\b(?:i\s+want\s+to\s+order|i(?:'|’)d\s+like\s+to\s+order|place\s+an?\s+order|order\s+this)\b|می‌خواهم سفارش|میخوام سفارش|قصد سفارش|ثبت سفارش|سفارش می‌دهم|سفارش میدم/i.test(details);
 }
 
 async function handleAddCommand(updateId: number, message: TelegramMessage, config: Config) {
@@ -425,6 +586,7 @@ function isProduct(value: unknown): value is Product {
     (item.categoryFa === undefined || typeof item.categoryFa === "string") &&
     (item.descriptionFa === undefined || typeof item.descriptionFa === "string") &&
     typeof item.image === "string" &&
+    (item.images === undefined || (Array.isArray(item.images) && item.images.every((image) => typeof image === "string" && /^\/artwork\/[a-zA-Z0-9._-]+$/.test(image)))) &&
     typeof item.createdAt === "string"
   );
 }
@@ -493,6 +655,67 @@ async function publishProduct(config: Config, product: Product, image: Uint8Arra
     if (updateRef.ok) return;
     if (updateRef.status !== 422 || attempt === 2) throw new Error(`Could not publish artwork (${updateRef.status})`);
   }
+}
+
+async function appendProductPhoto(config: Config, productId: string, image: Uint8Array, extension: string): Promise<"added" | "duplicate" | "full"> {
+  const imageBlob = await githubRequest(config, "/git/blobs", {
+    method: "POST",
+    body: JSON.stringify({ content: encodeBase64(image), encoding: "base64" }),
+  });
+  if (!imageBlob.ok) throw new Error(`Could not store artwork (${imageBlob.status})`);
+  const { sha: imageSha } = (await imageBlob.json()) as { sha: string };
+  const imagePath = `/artwork/${productId}-view-${imageSha.slice(0, 12)}.${extension}`;
+
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const refResponse = await githubRequest(config, `/git/ref/heads/${encodeURIComponent(config.branch)}`, { method: "GET" });
+    if (!refResponse.ok) throw new Error(`Could not read branch (${refResponse.status})`);
+    const ref = (await refResponse.json()) as { object: { sha: string } };
+    const parentSha = ref.object.sha;
+
+    const commitResponse = await githubRequest(config, `/git/commits/${parentSha}`, { method: "GET" });
+    if (!commitResponse.ok) throw new Error(`Could not read branch tree (${commitResponse.status})`);
+    const parent = (await commitResponse.json()) as { tree: { sha: string } };
+    const catalog = await readCatalog(config);
+    const product = catalog.products.find((item) => item.id === productId);
+    if (!product) throw new Error("Product does not exist");
+    const images = getProductImages(product);
+    if (images.includes(imagePath)) return "duplicate";
+    if (images.length >= MAX_PRODUCT_IMAGES) return "full";
+    const nextProduct: Product = { ...product, images: [...images, imagePath] };
+    const nextCatalog: Catalog = {
+      version: 1,
+      products: catalog.products.map((item) => item.id === productId ? nextProduct : item),
+    };
+    const treeResponse = await githubRequest(config, "/git/trees", {
+      method: "POST",
+      body: JSON.stringify({
+        base_tree: parent.tree.sha,
+        tree: [
+          { path: `public${imagePath}`, mode: "100644", type: "blob", sha: imageSha },
+          { path: CATALOG_PATH, mode: "100644", type: "blob", content: `${JSON.stringify(nextCatalog, null, 2)}\n` },
+        ],
+      }),
+    });
+    if (!treeResponse.ok) throw new Error(`Could not create photo update tree (${treeResponse.status})`);
+    const { sha: treeSha } = (await treeResponse.json()) as { sha: string };
+    const newCommitResponse = await githubRequest(config, "/git/commits", {
+      method: "POST",
+      body: JSON.stringify({ message: `Add product photo: ${productId}`, tree: treeSha, parents: [parentSha] }),
+    });
+    if (!newCommitResponse.ok) throw new Error(`Could not create photo update commit (${newCommitResponse.status})`);
+    const newCommit = (await newCommitResponse.json()) as { sha: string };
+    const updateRef = await githubRequest(config, `/git/refs/heads/${encodeURIComponent(config.branch)}`, {
+      method: "PATCH",
+      body: JSON.stringify({ sha: newCommit.sha, force: false }),
+    });
+    if (updateRef.ok) return "added";
+    if (updateRef.status !== 422 || attempt === 2) throw new Error(`Could not publish product photo (${updateRef.status})`);
+  }
+  throw new Error("Could not publish product photo after branch retries");
+}
+
+function getProductImages(product: Product): string[] {
+  return [...new Set([product.image, ...(product.images ?? [])])];
 }
 
 async function githubRequest(config: Config, path: string, init: RequestInit): Promise<Response> {
