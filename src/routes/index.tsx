@@ -64,9 +64,9 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "Spring Rezin Art | Handmade Resin Jewelry" },
-      { name: "description", content: "Handmade resin jewelry inspired by Persian color and pattern." },
+      { name: "description", content: "Resin jewelry in vivid colors and patterns inspired by Persian art." },
       { property: "og:title", content: "Spring Rezin Art | Handmade Resin Jewelry" },
-      { property: "og:description", content: "Small-batch resin jewelry shaped by hand in Tehran." },
+      { property: "og:description", content: "Resin jewelry in vivid colors and patterns inspired by Persian art." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -209,83 +209,87 @@ function Index() {
 
   return (
     <div id="top" className="overflow-clip bg-background text-foreground">
-      <header className="fixed inset-x-0 top-0 z-40 px-4 pt-4 sm:px-6">
-        <div className="mx-auto flex max-w-6xl items-center justify-between rounded-full border border-border/70 bg-background/85 px-4 py-3 shadow-sm backdrop-blur-xl sm:px-6">
-          <a href="#top" className="font-serif text-lg font-semibold tracking-wide text-primary sm:text-xl">{t.brand}</a>
-          <nav className="hidden items-center gap-7 text-sm text-muted-foreground md:flex">
+      <header className="absolute inset-x-0 top-0 z-40 px-5 pt-5 sm:px-8 sm:pt-7">
+        <div className="mx-auto flex max-w-7xl items-center justify-between border-b border-foreground/20 pb-4 sm:pb-5">
+          <a href="#top" aria-label={t.brand} className="inline-flex items-center gap-2.5 font-serif text-lg font-semibold tracking-wide text-primary sm:text-xl">
+            <img src="/brand-mark.svg" alt="" aria-hidden="true" className="size-9 sm:size-10" />
+            <span>{t.brand}</span>
+          </a>
+          <nav className="hidden items-center gap-8 text-xs uppercase tracking-[0.14em] text-muted-foreground md:flex">
             <a href="#gallery" className="transition-colors hover:text-primary">{t.nav.gallery}</a>
             <a href="#craft" className="transition-colors hover:text-primary">{t.nav.craft}</a>
             <a href="#order" className="transition-colors hover:text-primary">{t.nav.order}</a>
           </nav>
           <div className="flex items-center gap-2">
-            <div className="flex rounded-full border border-border p-0.5 text-xs" role="group" aria-label={t.language}>
+            <div className="flex gap-2 text-xs" role="group" aria-label={t.language}>
               {(["fa", "en"] as const).map((language) => (
                 <button
                   key={language}
                   type="button"
                   onClick={() => setLang(language)}
                   aria-pressed={lang === language}
-                  className={`rounded-full px-3 py-1.5 transition-colors ${lang === language ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-primary"}`}
+                  className={`px-2 py-1 underline-offset-4 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${lang === language ? "font-semibold text-primary underline" : "text-muted-foreground hover:text-primary"}`}
                 >
                   {language === "fa" ? "فا" : "EN"}
                 </button>
               ))}
             </div>
-            <a href="#gallery" className="grid size-9 place-items-center rounded-full bg-secondary text-primary md:hidden" aria-label={t.ctaGallery}>
+            <a href="#gallery" className="grid size-9 place-items-center border border-border text-primary md:hidden" aria-label={t.ctaGallery}>
               <ArrowDown className="size-4" aria-hidden="true" />
             </a>
           </div>
         </div>
+        <nav className="mx-auto flex max-w-7xl justify-center gap-6 border-b border-border py-3 text-[10px] uppercase tracking-[0.12em] text-muted-foreground md:hidden">
+          <a href="#gallery" className="transition-colors hover:text-primary">{t.nav.gallery}</a>
+          <a href="#craft" className="transition-colors hover:text-primary">{t.nav.craft}</a>
+          <a href="#order" className="transition-colors hover:text-primary">{t.nav.order}</a>
+        </nav>
       </header>
 
       <main>
-        <section className="relative mx-auto grid min-h-[92svh] max-w-6xl items-center gap-8 px-5 pb-16 pt-32 sm:px-8 lg:grid-cols-[.9fr_1.1fr] lg:gap-14 lg:pb-24 lg:pt-36">
+        <section className="relative mx-auto grid min-h-[88svh] max-w-7xl items-center gap-8 px-5 pb-14 pt-28 sm:px-8 sm:pt-32 lg:grid-cols-[.82fr_1.18fr] lg:gap-16 lg:pb-20">
           <div className="relative z-10 order-2 lg:order-1">
-            <motion.p {...reveal()} className="mb-5 text-xs uppercase tracking-[0.24em] text-gold sm:text-sm">{t.kicker}</motion.p>
-            <motion.h1 {...reveal(0.08)} className="font-serif text-[clamp(3.6rem,10vw,7.5rem)] font-medium leading-[1.02] tracking-[-0.035em] text-primary">
+            <motion.p {...reveal()} className="mb-6 flex items-center gap-3 text-[10px] uppercase tracking-[0.25em] text-gold sm:text-xs"><span className="h-px w-8 bg-gold" />{t.kicker}</motion.p>
+            <motion.h1 {...reveal(0.08)} className="max-w-2xl font-serif text-[clamp(3.25rem,8vw,7.2rem)] font-medium leading-[.96] tracking-[-0.045em] text-primary">
               <span className="block">{t.heroA}</span>
-              <span className="mt-1 block italic text-gold">{t.heroB}</span>
+              <span className="mt-2 block italic text-foreground">{t.heroB}</span>
             </motion.h1>
-            <motion.p {...reveal(0.16)} className="mt-7 max-w-lg text-base leading-8 text-muted-foreground sm:text-lg sm:leading-9">{t.heroText}</motion.p>
-            <motion.div {...reveal(0.24)} className="mt-9 flex flex-wrap gap-3">
-              <Button asChild size="lg" className="h-12 rounded-full px-6 shadow-[var(--shadow-soft)]">
+            <motion.p {...reveal(0.16)} className="mt-7 max-w-md text-base leading-8 text-muted-foreground sm:mt-9 sm:text-lg sm:leading-9">{t.heroText}</motion.p>
+            <motion.div {...reveal(0.24)} className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4 sm:mt-10">
+              <Button asChild size="lg" className="h-12 rounded-none px-6 shadow-none">
                 <a href="#gallery">{t.ctaOrder}<ArrowDown className="rtl:-scale-x-100" aria-hidden="true" /></a>
               </Button>
-              <Button asChild size="lg" variant="outline" className="h-12 rounded-full border-foreground/20 bg-transparent px-6 shadow-none hover:bg-secondary">
-                <a href={orderUrl()} target="_blank" rel="noreferrer"><Send className="rtl:-scale-x-100" aria-hidden="true" />{t.telegram}</a>
-              </Button>
+              <a href={orderUrl()} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-sm text-primary underline decoration-border underline-offset-4 transition-colors hover:decoration-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><Send className="size-4 rtl:-scale-x-100" aria-hidden="true" />{t.telegram}</a>
             </motion.div>
-            <motion.div {...reveal(0.3)} className="mt-8 flex items-center gap-3 text-xs text-muted-foreground">
-              <span className="grid size-9 place-items-center rounded-full bg-secondary text-primary"><Sparkles className="size-4" aria-hidden="true" /></span>
+            <motion.div {...reveal(0.3)} className="mt-12 flex items-center gap-4 border-t border-border pt-4 text-xs text-muted-foreground sm:mt-16">
+              <span className="font-serif text-lg text-gold" aria-hidden="true">✳</span>
               <span>{t.heroNote}</span>
             </motion.div>
           </div>
 
-          <div className="relative order-1 mx-auto w-full max-w-[620px] lg:order-2">
-            <div aria-hidden="true" className="absolute -inset-3 rounded-[14rem_14rem_2rem_2rem] border border-gold/35 sm:-inset-5" />
+          <div className="relative order-1 mx-auto w-full max-w-[760px] lg:order-2">
             <motion.div
               initial={{ opacity: 0, scale: reduceMotion ? 1 : 0.97 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: reduceMotion ? 0.15 : 0.9, ease: [0.22, 1, 0.36, 1] }}
-              className="relative h-[46svh] min-h-[330px] max-h-[650px] overflow-hidden rounded-[13rem_13rem_1.8rem_1.8rem] bg-secondary shadow-[var(--shadow-soft)] sm:h-[60svh] sm:min-h-[450px]"
+              className="relative h-[48svh] min-h-[330px] max-h-[690px] overflow-hidden bg-secondary sm:h-[64svh] sm:min-h-[470px]"
             >
               {featured ? (
-                <img src={featured.image} alt={localizedProduct(featured, lang).title} fetchPriority="high" className="h-full w-full object-cover" />
+                <img src={featured.image} alt={localizedProduct(featured, lang).title} fetchPriority="high" className="h-full w-full object-cover object-center" />
               ) : (
                 <div className="grid h-full place-items-center text-primary/50"><Sparkles className="size-12" aria-hidden="true" /></div>
               )}
-              <div className="absolute inset-0 bg-gradient-to-t from-primary/35 via-transparent to-transparent" />
-              <div className="absolute bottom-5 start-5 flex items-center gap-3 rounded-full border border-background/70 bg-background/90 py-2 pe-5 ps-2 shadow-lg backdrop-blur-md sm:bottom-7 sm:start-7">
-                <span className="grid size-10 place-items-center rounded-full bg-primary text-primary-foreground"><Sparkles className="size-4" aria-hidden="true" /></span>
-                <span className="text-xs font-medium leading-5">{t.handmade}<br /><span className="text-muted-foreground">{t.heroNote}</span></span>
-              </div>
+              {featured && <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 bg-gradient-to-t from-foreground/70 to-transparent px-5 pb-5 pt-16 text-background sm:px-7 sm:pb-7">
+                <span className="text-xs uppercase tracking-[0.16em]">{t.handmade}</span>
+                <span className="font-serif text-sm italic sm:text-base">{localizedProduct(featured, lang).title}</span>
+              </div>}
             </motion.div>
             {detail && detail.id !== featured?.id && (
               <motion.div
                 initial={{ opacity: 0, y: reduceMotion ? 0 : 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: reduceMotion ? 0.15 : 0.8, delay: reduceMotion ? 0 : 0.2 }}
-                className="absolute -bottom-8 end-3 hidden w-[30%] overflow-hidden rounded-[1.5rem] border-[6px] border-background shadow-xl sm:block lg:-end-6"
+                className="absolute -bottom-8 end-3 hidden w-[27%] overflow-hidden border-4 border-background shadow-[var(--shadow-editorial)] sm:block lg:-end-6"
               >
                 <img src={detail.image} alt={localizedProduct(detail, lang).title} className="aspect-[3/4] w-full object-cover" loading="lazy" />
               </motion.div>
@@ -296,29 +300,27 @@ function Index() {
           </a>
         </section>
 
-        <div className="overflow-hidden border-y border-primary/20 bg-primary py-4 text-primary-foreground sm:py-5" dir="ltr">
-          <div className="marquee flex w-max gap-10 whitespace-nowrap font-serif text-xl italic sm:gap-14 sm:text-2xl">
-            {[...t.marquee, ...t.marquee, ...t.marquee].map((label, index) => (
-              <span key={`${label}-${index}`} className="flex items-center gap-10 sm:gap-14">{label}<span className="text-gold">✦</span></span>
-            ))}
+        <div className="border-y border-border bg-secondary/50 px-5 py-4 sm:px-8 sm:py-5" dir={lang === "fa" ? "rtl" : "ltr"}>
+          <div className="mx-auto flex max-w-7xl flex-wrap justify-center gap-x-7 gap-y-2 text-center font-serif text-sm italic text-primary sm:justify-between sm:text-base">
+            {t.marquee.map((label) => <span key={label} className="flex items-center gap-7">{label}<span className="text-gold" aria-hidden="true">✳</span></span>)}
           </div>
         </div>
 
-        <section id="gallery" className="scroll-mt-28 mx-auto max-w-6xl px-5 py-24 sm:px-8 sm:py-32">
-          <motion.div {...reveal()} className="mb-10 grid gap-5 md:grid-cols-[1fr_.65fr] md:items-end sm:mb-14">
+        <section id="gallery" className="scroll-mt-28 mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-28">
+          <motion.div {...reveal()} className="mb-9 grid gap-5 border-b border-foreground/20 pb-8 md:grid-cols-[1fr_.65fr] md:items-end sm:mb-12 sm:pb-10">
             <div>
-              <p className="mb-4 text-xs uppercase tracking-[0.24em] text-gold sm:text-sm">{t.galleryKicker}</p>
-              <h2 className="font-serif text-4xl font-medium leading-tight text-primary sm:text-6xl">{t.galleryTitle}</h2>
+              <p className="mb-3 flex items-center gap-3 text-[10px] uppercase tracking-[0.25em] text-gold sm:text-xs"><span className="h-px w-7 bg-gold" />{t.galleryKicker}</p>
+              <h2 className="font-serif text-4xl font-medium leading-[1.05] tracking-tight text-primary sm:text-6xl">{t.galleryTitle}</h2>
             </div>
             <p className="max-w-md text-sm leading-7 text-muted-foreground sm:text-base sm:leading-8 md:justify-self-end">{t.galleryText}</p>
           </motion.div>
 
-          <div className="mb-6 flex flex-wrap items-center gap-2" role="group" aria-label={t.category}>
+          <div className="mb-7 flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-border pb-4" role="group" aria-label={t.category}>
             <button
               type="button"
               onClick={() => setCategory(null)}
               aria-pressed={category === null}
-              className={`rounded-full border px-4 py-2 text-xs transition-colors sm:text-sm ${category === null ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background text-muted-foreground hover:border-primary/50 hover:text-primary"}`}
+              className={`border-b pb-1 text-xs transition-colors sm:text-sm ${category === null ? "border-primary font-semibold text-primary" : "border-transparent text-muted-foreground hover:border-border hover:text-primary"}`}
             >
               {t.catalog.all}
             </button>
@@ -328,99 +330,84 @@ function Index() {
                 type="button"
                 onClick={() => setCategory(value)}
                 aria-pressed={category === value}
-                className={`rounded-full border px-4 py-2 text-xs transition-colors sm:text-sm ${category === value ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background text-muted-foreground hover:border-primary/50 hover:text-primary"}`}
+                className={`border-b pb-1 text-xs transition-colors sm:text-sm ${category === value ? "border-primary font-semibold text-primary" : "border-transparent text-muted-foreground hover:border-border hover:text-primary"}`}
               >
                 {label}
               </button>
             ))}
-            <span className="ms-auto text-xs text-muted-foreground" aria-live="polite">{visibleProducts.length} {t.catalog.count}</span>
+            <span className="ms-auto text-xs tabular-nums text-muted-foreground" aria-live="polite">{visibleProducts.length} {t.catalog.count}</span>
           </div>
 
           {loadFailed && <p className="mb-5 text-sm text-muted-foreground" role="status">{t.catalog.error}</p>}
 
           {isLoading && products.length === 0 ? (
-            <div className="grid min-h-64 place-items-center rounded-[2rem] border border-dashed border-border text-sm text-muted-foreground" role="status">
+            <div className="grid min-h-64 place-items-center border-y border-border text-sm text-muted-foreground" role="status">
               {t.catalog.loading}
             </div>
           ) : visibleProducts.length > 0 ? (
-            <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 sm:gap-y-12 lg:grid-cols-3 lg:gap-x-7">
+            <div className="grid grid-cols-2 gap-x-4 gap-y-9 sm:gap-x-6 sm:gap-y-12 lg:grid-cols-3 lg:gap-x-8 xl:grid-cols-4">
               {visibleProducts.map((product, index) => (
                 <motion.article
                   key={product.id}
                   {...reveal((index % 3) * 0.08)}
-                  className={`group ${index % 5 === 1 ? "lg:mt-12" : ""}`}
+                  className={`group ${index % 7 === 1 ? "lg:mt-10" : index % 7 === 4 ? "lg:-mt-5" : ""}`}
                 >
                   <button
                     type="button"
                     onClick={() => setActiveProduct(product)}
                     aria-label={`${t.catalog.open}: ${localizedProduct(product, lang).title}`}
-                    className="relative mb-4 block w-full overflow-hidden rounded-2xl bg-secondary text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 sm:mb-5 sm:rounded-[1.7rem]"
+                    className="artwork-frame relative mb-3 block w-full overflow-hidden bg-secondary text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 sm:mb-4"
                   >
                     <img
                       src={product.image}
                       alt={localizedProduct(product, lang).title}
                       loading="lazy"
-                      className={`w-full object-cover transition-transform duration-700 ${reduceMotion ? "" : "group-hover:scale-[1.04]"} ${index % 3 === 1 ? "aspect-[3/4]" : "aspect-[4/5]"}`}
+                      className={`artwork-image w-full object-cover object-center ${index % 3 === 1 ? "aspect-[3/4]" : "aspect-[4/5]"}`}
                     />
-                    <span className="absolute inset-0 bg-primary/0 transition-colors duration-500 group-hover:bg-primary/10" />
-                    <span className="absolute bottom-3 end-3 grid size-9 translate-y-2 place-items-center rounded-full bg-background/90 text-primary opacity-0 shadow-md transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
+                    <span className="absolute bottom-3 end-3 grid size-9 translate-y-2 place-items-center border border-background/70 bg-background/90 text-primary opacity-0 shadow-sm transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
                       {arrow === ArrowUpLeft ? <ArrowUpLeft className="size-4" aria-hidden="true" /> : <ArrowUpRight className="size-4" aria-hidden="true" />}
                     </span>
                   </button>
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="mb-1 text-[10px] uppercase tracking-[0.16em] text-gold sm:text-xs">{localizedProduct(product, lang).category || t.collection}</p>
-                      <h3 className="truncate font-serif text-lg leading-snug text-primary sm:text-2xl">{localizedProduct(product, lang).title}</h3>
-                      <p className="mt-1 text-xs text-muted-foreground sm:text-sm">{product.price || t.catalog.priceOnRequest}</p>
+                      <p className="mb-1 text-[9px] uppercase tracking-[0.18em] text-gold sm:text-[10px]">{localizedProduct(product, lang).category || t.collection}</p>
+                      <h3 className="font-serif text-base leading-snug text-primary sm:text-xl">{localizedProduct(product, lang).title}</h3>
+                      <p className="mt-2 text-[11px] leading-5 text-muted-foreground sm:text-xs">{product.price || t.catalog.priceOnRequest}</p>
                     </div>
-                    <a
-                      href={orderUrl(product.id)}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="mt-1 grid size-9 shrink-0 place-items-center rounded-full border border-border text-primary transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                      aria-label={`${t.catalog.order}: ${localizedProduct(product, lang).title}`}
-                    >
-                      <Send className="size-4 rtl:-scale-x-100" aria-hidden="true" />
-                    </a>
                   </div>
-                  <a href={orderUrl(product.id)} target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-2 text-xs font-medium text-primary underline-offset-4 hover:underline sm:text-sm">
+                  <a href={orderUrl(product.id)} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-2 text-[11px] font-medium text-primary underline decoration-border underline-offset-4 transition-colors hover:decoration-primary sm:text-xs">
                     {t.catalog.order}<span className="sr-only">: {localizedProduct(product, lang).title}</span><span aria-hidden="true">↗</span>
                   </a>
                 </motion.article>
               ))}
             </div>
           ) : products.length === 0 ? (
-            <div className="grid min-h-64 place-items-center rounded-[2rem] border border-dashed border-border px-6 text-center text-sm text-muted-foreground">
+            <div className="grid min-h-64 place-items-center border-y border-border px-6 text-center text-sm text-muted-foreground">
               {t.catalog.empty}
             </div>
           ) : (
-            <div className="grid min-h-64 place-items-center rounded-[2rem] border border-dashed border-border px-6 text-center text-sm text-muted-foreground">
+            <div className="grid min-h-64 place-items-center border-y border-border px-6 text-center text-sm text-muted-foreground">
               {t.catalog.noMatches}
             </div>
           )}
 
-          <motion.div {...reveal(0.1)} className="mt-10 text-center sm:mt-14">
-            <Button asChild variant="outline" className="h-11 rounded-full border-foreground/20 px-5">
-              <a href={`https://instagram.com/${contact.instagram}`} target="_blank" rel="noreferrer"><Instagram className="size-4" aria-hidden="true" />@{contact.instagram}</a>
-            </Button>
+          <motion.div {...reveal(0.1)} className="mt-10 border-t border-border pt-6 text-center sm:mt-14 sm:pt-8">
+            <a href={`https://instagram.com/${contact.instagram}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.12em] text-primary underline decoration-border underline-offset-4 hover:decoration-primary sm:text-sm"><Instagram className="size-4" aria-hidden="true" />@{contact.instagram}<span aria-hidden="true">↗</span></a>
           </motion.div>
         </section>
 
-        <section id="craft" className="scroll-mt-28 bg-secondary/70 py-24 sm:py-32">
-          <div className="mx-auto max-w-6xl px-5 sm:px-8">
-            <motion.div {...reveal()} className="mb-12 text-center sm:mb-16">
-              <p className="mb-4 text-xs uppercase tracking-[0.24em] text-gold sm:text-sm">{t.craftKicker}</p>
-              <h2 className="font-serif text-4xl font-medium text-primary sm:text-6xl">{t.craftTitle}</h2>
+        <section id="craft" className="scroll-mt-28 border-y border-border bg-secondary/40 py-20 sm:py-28">
+          <div className="mx-auto max-w-7xl px-5 sm:px-8">
+            <motion.div {...reveal()} className="mb-10 grid gap-4 border-b border-border pb-8 md:grid-cols-[.8fr_1.2fr] md:items-end sm:mb-12">
+              <p className="flex items-center gap-3 text-[10px] uppercase tracking-[0.25em] text-gold sm:text-xs"><span className="h-px w-7 bg-gold" />{t.craftKicker}</p>
+              <h2 className="font-serif text-4xl font-medium leading-[1.05] tracking-tight text-primary sm:text-6xl">{t.craftTitle}</h2>
             </motion.div>
-            <div className="grid gap-4 md:grid-cols-3 md:gap-6">
+            <div className="grid gap-0 md:grid-cols-3">
               {t.steps.map(([title, text], index) => (
-                <motion.article key={title} {...reveal(index * 0.08)} whileHover={reduceMotion ? undefined : { y: -5 }} className="rounded-[1.7rem] border border-border/70 bg-background/70 p-6 shadow-sm transition-shadow hover:shadow-[var(--shadow-soft)] sm:p-8">
-                  <div className="flex items-center justify-between">
-                    <span className="grid size-12 place-items-center rounded-full border border-gold/60 font-serif text-xl text-gold">{lang === "fa" ? ["۱", "۲", "۳"][index] : `0${index + 1}`}</span>
-                    <Sparkles className="size-5 text-primary/45" aria-hidden="true" />
-                  </div>
-                  <h3 className="mt-9 font-serif text-2xl text-primary sm:text-3xl">{title}</h3>
-                  <p className="mt-3 text-sm leading-7 text-muted-foreground">{text}</p>
+                <motion.article key={title} {...reveal(index * 0.08)} className={`py-6 md:px-6 md:py-5 ${index > 0 ? "border-t border-border md:border-s-0 md:border-t-0 md:border-s" : ""}`}>
+                  <span className="font-serif text-sm italic text-gold">{lang === "fa" ? ["۱", "۲", "۳"][index] : `0${index + 1}`}</span>
+                  <h3 className="mt-5 font-serif text-2xl text-primary sm:text-3xl">{title}</h3>
+                  <p className="mt-3 max-w-sm text-sm leading-7 text-muted-foreground">{text}</p>
                 </motion.article>
               ))}
             </div>
@@ -428,22 +415,22 @@ function Index() {
         </section>
 
         <section id="order" className="scroll-mt-28 mx-auto max-w-6xl px-5 py-24 sm:px-8 sm:py-32">
-          <motion.div {...reveal()} className="relative overflow-hidden rounded-[2rem] bg-primary px-6 py-14 text-center text-primary-foreground sm:rounded-[2.5rem] sm:px-12 sm:py-20">
-            <div aria-hidden="true" className="pointer-events-none absolute -end-20 -top-20 size-64 rounded-full bg-gold/15 blur-3xl" />
-            <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 -start-16 size-64 rounded-full bg-blush/15 blur-3xl" />
-            <p className="relative mb-4 text-xs uppercase tracking-[0.24em] text-gold sm:text-sm">{t.orderKicker}</p>
-            <h2 className="relative font-serif text-4xl font-medium sm:text-6xl">{t.orderTitle}</h2>
-            <p className="relative mx-auto mt-5 max-w-xl text-sm leading-7 text-primary-foreground/75 sm:text-base sm:leading-8">{t.orderText}</p>
-            <div className="relative mx-auto mt-10 grid max-w-3xl gap-3 sm:grid-cols-3 sm:gap-4">
+          <motion.div {...reveal()} className="grid gap-10 border-y border-foreground/20 py-12 sm:grid-cols-[1fr_.9fr] sm:items-center sm:gap-16 sm:py-16">
+            <div>
+              <p className="mb-4 flex items-center gap-3 text-[10px] uppercase tracking-[0.25em] text-gold sm:text-xs"><span className="h-px w-7 bg-gold" />{t.orderKicker}</p>
+              <h2 className="font-serif text-4xl font-medium leading-[1.05] tracking-tight text-primary sm:text-6xl">{t.orderTitle}</h2>
+              <p className="mt-5 max-w-xl text-sm leading-7 text-muted-foreground sm:text-base sm:leading-8">{t.orderText}</p>
+            </div>
+            <div className="grid gap-0 sm:justify-self-stretch">
               {[
                 { href: orderUrl(), icon: Send, label: t.telegram, value: `@${contact.telegramBot}` },
                 ...(contact.phone ? [{ href: `tel:${contact.phone.replace(/\s/g, "")}`, icon: Phone, label: t.phone, value: contact.phone }] : []),
                 { href: `https://instagram.com/${contact.instagram}`, icon: Instagram, label: t.instagram, value: `@${contact.instagram}` },
               ].map(({ href, icon: Icon, label, value }) => (
-                <a key={label} href={href} target={href.startsWith("tel:") ? undefined : "_blank"} rel="noreferrer" className="group rounded-2xl border border-primary-foreground/15 bg-primary-foreground/5 p-5 transition-colors duration-300 hover:bg-primary-foreground/10 sm:p-6">
-                  <Icon className="mx-auto mb-3 size-5 text-gold transition-transform duration-300 group-hover:scale-110" aria-hidden="true" />
-                  <span className="block text-xs text-primary-foreground/65">{label}</span>
-                  <span className="mt-1 block truncate text-sm font-medium" dir="ltr">{value}</span>
+                <a key={label} href={href} target={href.startsWith("tel:") ? undefined : "_blank"} rel="noreferrer" className="group flex items-center gap-4 border-b border-border py-4 transition-colors hover:text-primary sm:py-5">
+                  <Icon className="size-4 shrink-0 text-gold transition-transform duration-300 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" aria-hidden="true" />
+                  <span className="min-w-0 flex-1"><span className="block text-[10px] uppercase tracking-[0.14em] text-muted-foreground">{label}</span><span className="mt-1 block truncate text-sm font-medium" dir="ltr">{value}</span></span>
+                  <span className="text-sm" aria-hidden="true">↗</span>
                 </a>
               ))}
             </div>
@@ -451,9 +438,14 @@ function Index() {
         </section>
       </main>
 
-      <footer className="border-t border-border px-5 py-8 text-center sm:px-8 sm:py-10">
-        <a href="#top" className="font-serif text-xl text-primary">{t.brand}</a>
-        <p className="mt-2 text-xs text-muted-foreground">{t.footer} © {new Date().getFullYear()}</p>
+      <footer className="border-t border-border px-5 py-7 sm:px-8 sm:py-9">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 text-center sm:flex-row sm:text-start">
+          <a href="#top" aria-label={t.brand} className="inline-flex items-center gap-2 font-serif text-xl text-primary">
+            <img src="/brand-mark.svg" alt="" aria-hidden="true" className="size-8" />
+            <span>{t.brand}</span>
+          </a>
+          <p className="text-xs text-muted-foreground">{t.footer} © {new Date().getFullYear()}</p>
+        </div>
       </footer>
 
       <AnimatePresence>
@@ -463,7 +455,7 @@ function Index() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: reduceMotion ? 0.12 : 0.24 }}
-            className="fixed inset-0 z-[70] grid place-items-center bg-foreground/75 p-4 backdrop-blur-sm sm:p-8"
+            className="fixed inset-0 z-[70] grid place-items-center bg-foreground/80 p-4 sm:p-8"
             onMouseDown={(event) => event.target === event.currentTarget && setActiveProduct(null)}
           >
             <motion.div
@@ -475,20 +467,20 @@ function Index() {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: reduceMotion ? 1 : 0.98 }}
               transition={{ duration: reduceMotion ? 0.12 : 0.3 }}
-              className="relative grid max-h-[92svh] w-full max-w-4xl overflow-auto rounded-[1.7rem] bg-background shadow-2xl sm:grid-cols-2 sm:rounded-[2rem]"
+              className="relative grid max-h-[92svh] w-full max-w-5xl overflow-auto border border-border bg-background shadow-2xl sm:grid-cols-[1.1fr_.9fr]"
             >
-              <button type="button" onClick={() => setActiveProduct(null)} aria-label={t.close} className="absolute end-3 top-3 z-10 grid size-10 place-items-center rounded-full bg-background/90 text-foreground shadow-sm transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <button type="button" onClick={() => setActiveProduct(null)} aria-label={t.close} className="absolute end-3 top-3 z-10 grid size-10 place-items-center border border-border bg-background/95 text-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                 <X className="size-5" aria-hidden="true" />
               </button>
-              <div className="max-h-[48svh] overflow-hidden bg-secondary sm:max-h-none">
-                <img src={activeProduct.image} alt={localizedProduct(activeProduct, lang).title} className="h-full min-h-64 w-full object-cover" />
+              <div className="max-h-[48svh] overflow-hidden bg-secondary sm:max-h-[78svh]">
+                <img src={activeProduct.image} alt={localizedProduct(activeProduct, lang).title} className="h-full min-h-64 w-full object-contain sm:object-cover" />
               </div>
               <div className="flex flex-col justify-center p-6 sm:p-9 lg:p-12">
                 <p className="text-xs uppercase tracking-[0.18em] text-gold">{localizedProduct(activeProduct, lang).category || t.collection}</p>
                 <h2 id="product-dialog-title" className="mt-3 font-serif text-3xl leading-tight text-primary sm:text-4xl">{localizedProduct(activeProduct, lang).title}</h2>
                 <p className="mt-3 text-sm text-muted-foreground">{activeProduct.price || t.catalog.priceOnRequest}</p>
                 {localizedProduct(activeProduct, lang).description && <p className="mt-6 text-sm leading-7 text-muted-foreground">{localizedProduct(activeProduct, lang).description}</p>}
-                <Button asChild className="mt-8 h-12 rounded-full px-6">
+                <Button asChild className="mt-8 h-12 w-fit rounded-none px-6">
                   <a href={orderUrl(activeProduct.id)} target="_blank" rel="noreferrer"><Send className="size-4 rtl:-scale-x-100" aria-hidden="true" />{t.catalog.order}</a>
                 </Button>
               </div>
